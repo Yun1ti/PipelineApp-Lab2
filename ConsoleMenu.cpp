@@ -22,7 +22,8 @@ namespace
         LOAD,
         CONNECT,
         DISCONNECT,
-        LAST_ACTION = DISCONNECT
+        TOPOLOGICAL_SORT,
+        LAST_ACTION = TOPOLOGICAL_SORT
     };
 
     enum BatchAction
@@ -103,6 +104,7 @@ void ConsoleMenu::PrintMainMenu() const
               << "11. Load from file\n"
               << "12. Connect stations\n"
               << "13. Disconnect pipe\n"
+              << "14. Topological sort\n"
               << "0. Exit\n";
 }
 
@@ -148,6 +150,9 @@ bool ConsoleMenu::ExecuteAction(int action)
         break;
     case DISCONNECT:
         DisconnectPipe();
+        break;
+    case TOPOLOGICAL_SORT:
+        PrintTopologicalOrder();
         break;
     case EXIT:
         return false;
@@ -464,4 +469,23 @@ void ConsoleMenu::DisconnectPipe()
     int id = reader.ReadNumber("Pipe ID (0 - cancel): ", 0, INT_MAX);
     if (id)
         std::cout << (network.Disconnect(id) ? "Pipe disconnected.\n" : "Pipe is not connected.\n");
+}
+
+void ConsoleMenu::PrintTopologicalOrder() const
+{
+    if (network.Stations().IsEmpty())
+    {
+        std::cout << "No compressor stations.\n";
+        return;
+    }
+    auto order = network.TopologicalSort();
+    if (order.empty())
+    {
+        std::cout << "The network contains a cycle.\n";
+        return;
+    }
+    std::cout << "Station order:";
+    for (int id : order)
+        std::cout << ' ' << id;
+    std::cout << '\n';
 }

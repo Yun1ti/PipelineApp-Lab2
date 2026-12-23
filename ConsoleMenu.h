@@ -41,6 +41,7 @@ private:
     void ConnectStations();
     void DisconnectPipe();
     void ShowConnections() const;
+    void PrintTopologicalOrder() const;
 
     template <typename T>
     std::optional<int> SelectExistingId(const ObjectRegistry<T>& registry, const std::string& objectName,

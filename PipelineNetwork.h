@@ -6,6 +6,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 struct Connection
 {
@@ -35,6 +36,7 @@ public:
     bool Disconnect(int pipeId);
     void RemovePipe(int id);
     void RemoveStation(int id);
+    std::vector<int> TopologicalSort() const;
 
     bool SaveToFile(const std::string& fileName) const;
     LoadResult LoadFromFile(const std::string& fileName);
