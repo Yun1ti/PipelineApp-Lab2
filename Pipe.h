@@ -14,6 +14,7 @@ public:
     const std::string& GetKilometerMark() const;
     int GetDiameter() const;
     long long Capacity() const;
+    double Weight() const;
     bool IsUnderRepair() const;
     void SetUnderRepair(bool underRepair);
 

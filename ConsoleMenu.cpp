@@ -24,7 +24,8 @@ namespace
         DISCONNECT,
         TOPOLOGICAL_SORT,
         MAX_FLOW,
-        LAST_ACTION = MAX_FLOW
+        SHORTEST_PATH,
+        LAST_ACTION = SHORTEST_PATH
     };
 
     enum BatchAction
@@ -107,6 +108,7 @@ void ConsoleMenu::PrintMainMenu() const
               << "13. Disconnect pipe\n"
               << "14. Topological sort\n"
               << "15. Maximum flow\n"
+              << "16. Shortest path\n"
               << "0. Exit\n";
 }
 
@@ -159,6 +161,9 @@ bool ConsoleMenu::ExecuteAction(int action)
     case MAX_FLOW:
         if (auto ends = SelectStations())
             std::cout << "Max flow: " << network.MaxFlow(ends->from, ends->to) << "\n";
+        break;
+    case SHORTEST_PATH:
+        PrintShortestPath();
         break;
     case EXIT:
         return false;
@@ -494,4 +499,22 @@ void ConsoleMenu::PrintTopologicalOrder() const
     for (int id : order)
         std::cout << ' ' << id;
     std::cout << '\n';
+}
+
+void ConsoleMenu::PrintShortestPath()
+{
+    auto ends = SelectStations();
+    if (!ends)
+        return;
+
+    Route route = network.ShortestPath(ends->from, ends->to);
+    if (route.stations.empty())
+    {
+        std::cout << "No path.\n";
+        return;
+    }
+    std::cout << "Shortest path: " << route.stations.front();
+    for (size_t i = 1; i < route.stations.size(); ++i)
+        std::cout << " -> " << route.stations[i];
+    std::cout << "\nDistance: " << route.lengthKm << " km\n";
 }

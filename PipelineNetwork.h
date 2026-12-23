@@ -14,6 +14,12 @@ struct Connection
     int to;
 };
 
+struct Route
+{
+    std::vector<int> stations;
+    double lengthKm = 0;
+};
+
 enum class LoadResult
 {
     SUCCESS,
@@ -38,6 +44,7 @@ public:
     void RemoveStation(int id);
     std::vector<int> TopologicalSort() const;
     long long MaxFlow(int source, int sink) const;
+    Route ShortestPath(int source, int target) const;
 
     bool SaveToFile(const std::string& fileName) const;
     LoadResult LoadFromFile(const std::string& fileName);

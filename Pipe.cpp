@@ -55,6 +55,11 @@ long long Pipe::Capacity() const
     return std::llround(scale * std::sqrt(std::pow(diameterM, 5) / lengthM));
 }
 
+double Pipe::Weight() const
+{
+    return underRepair ? std::numeric_limits<double>::infinity() : lengthKm;
+}
+
 int Pipe::ReadDiameter(InputReader& reader)
 {
     while (true)
