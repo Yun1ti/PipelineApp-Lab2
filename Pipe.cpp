@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <climits>
+#include <cmath>
 #include <iomanip>
 #include <limits>
 
@@ -42,6 +43,16 @@ void Pipe::SetUnderRepair(bool isUnderRepair)
 int Pipe::GetDiameter() const
 {
     return diameterMm;
+}
+
+long long Pipe::Capacity() const
+{
+    if (underRepair)
+        return 0;
+    const double diameterM = diameterMm / 1000.0;
+    const double lengthM = lengthKm * 1000.0;
+    const double scale = 100000.0;
+    return std::llround(scale * std::sqrt(std::pow(diameterM, 5) / lengthM));
 }
 
 int Pipe::ReadDiameter(InputReader& reader)

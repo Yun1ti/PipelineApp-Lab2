@@ -37,6 +37,7 @@ public:
     void RemovePipe(int id);
     void RemoveStation(int id);
     std::vector<int> TopologicalSort() const;
+    long long MaxFlow(int source, int sink) const;
 
     bool SaveToFile(const std::string& fileName) const;
     LoadResult LoadFromFile(const std::string& fileName);

@@ -23,7 +23,8 @@ namespace
         CONNECT,
         DISCONNECT,
         TOPOLOGICAL_SORT,
-        LAST_ACTION = TOPOLOGICAL_SORT
+        MAX_FLOW,
+        LAST_ACTION = MAX_FLOW
     };
 
     enum BatchAction
@@ -105,6 +106,7 @@ void ConsoleMenu::PrintMainMenu() const
               << "12. Connect stations\n"
               << "13. Disconnect pipe\n"
               << "14. Topological sort\n"
+              << "15. Maximum flow\n"
               << "0. Exit\n";
 }
 
@@ -153,6 +155,10 @@ bool ConsoleMenu::ExecuteAction(int action)
         break;
     case TOPOLOGICAL_SORT:
         PrintTopologicalOrder();
+        break;
+    case MAX_FLOW:
+        if (auto ends = SelectStations())
+            std::cout << "Max flow: " << network.MaxFlow(ends->from, ends->to) << "\n";
         break;
     case EXIT:
         return false;

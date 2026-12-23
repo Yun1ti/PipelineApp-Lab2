@@ -13,6 +13,7 @@ public:
     int GetId() const;
     const std::string& GetKilometerMark() const;
     int GetDiameter() const;
+    long long Capacity() const;
     bool IsUnderRepair() const;
     void SetUnderRepair(bool underRepair);
 
