@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <climits>
 #include <map>
 #include <vector>
 
@@ -10,7 +11,10 @@ class ObjectRegistry
 public:
     T& Create()
     {
-        int id = nextId++;
+        while (Contains(nextId))
+            nextId = nextId == INT_MAX ? 1 : nextId + 1;
+        int id = nextId;
+        nextId = id == INT_MAX ? 1 : id + 1;
         return objects.emplace(id, T(id)).first->second;
     }
 
@@ -19,7 +23,8 @@ public:
         int id = object.GetId();
         if (!objects.emplace(id, object).second)
             return false;
-        nextId = std::max(nextId, id + 1);
+        if (id < INT_MAX)
+            nextId = std::max(nextId, id + 1);
         return true;
     }
 

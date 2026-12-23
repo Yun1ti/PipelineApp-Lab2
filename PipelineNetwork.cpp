@@ -57,6 +57,7 @@ bool PipelineNetwork::SaveToFile(const std::string& fileName) const
         return false;
     SaveRegistry(file, pipes, PIPE_TAG);
     SaveRegistry(file, stations, STATION_TAG);
+    file.close();
     return static_cast<bool>(file);
 }
 
@@ -80,6 +81,8 @@ LoadResult PipelineNetwork::LoadFromFile(const std::string& fileName)
         if (!isLoaded)
             return LoadResult::CORRUPTED;
     }
+    if (file.bad() || loadedNetwork.IsEmpty())
+        return LoadResult::CORRUPTED;
     *this = std::move(loadedNetwork);
     return LoadResult::SUCCESS;
 }

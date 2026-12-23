@@ -47,10 +47,18 @@ std::vector<int> InputReader::ReadIntList(const std::string& prompt)
         std::cout << prompt;
         std::istringstream stream(ReadLine());
         std::vector<int> numbers;
-        int number;
-        while (stream >> number)
-            numbers.push_back(number);
-        if (stream.eof() && !numbers.empty())
+        std::string token;
+        while (stream >> token)
+        {
+            int id;
+            if (!TryParseNumber(token, id) || id <= 0)
+            {
+                numbers.clear();
+                break;
+            }
+            numbers.push_back(id);
+        }
+        if (!numbers.empty())
             return numbers;
         std::cout << "Error: enter one or more integers separated by spaces.\n";
     }

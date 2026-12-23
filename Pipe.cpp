@@ -2,6 +2,7 @@
 
 #include <climits>
 #include <iomanip>
+#include <limits>
 
 const double MIN_LENGTH_KM = 0.001;
 const double MAX_LENGTH_KM = 10000.0;
@@ -42,7 +43,7 @@ void Pipe::ReadFromConsole(InputReader& reader)
 
 void Pipe::SaveTo(std::ostream& stream) const
 {
-    stream << std::setprecision(10)
+    stream << std::setprecision(std::numeric_limits<double>::max_digits10)
            << id << "\n"
            << kilometerMark << "\n"
            << lengthKm << "\n"
