@@ -5,18 +5,18 @@
             "name": "Run (input is logged to log.txt)",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/PipelineApp.exe",
+            "program": "${workspaceFolder}/Babichev-PipelineApp.exe",
             "args": [],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "preLaunchTask": "build"
         },
         {
-            "name": "Replay log.txt",
+            "name": "Replay example.txt",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/PipelineApp.exe",
-            "args": ["log.txt"],
+            "program": "${workspaceFolder}/Babichev-PipelineApp.exe",
+            "args": ["example.txt"],
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal",
             "preLaunchTask": "build"

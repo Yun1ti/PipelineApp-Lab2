@@ -7,9 +7,6 @@
 
 const std::string LOG_FILE_NAME = "log.txt";
 
-// Usage:
-//   PipelineApp.exe            - interactive mode, user input is written to log.txt
-//   PipelineApp.exe log.txt    - replay mode, actions are read from the given file
 int main(int argc, char* argv[])
 {
     if (argc > 1)

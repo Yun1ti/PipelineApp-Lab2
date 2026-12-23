@@ -14,10 +14,6 @@ public:
     InputClosedError() : std::runtime_error("Input stream closed") {}
 };
 
-// Reads user input line by line.
-// In interactive mode every entered line is written to the log file as is.
-// In replay mode (input from a log file) every line is echoed to the console
-// so the replayed session looks like it was typed by the user.
 class InputReader
 {
 public:

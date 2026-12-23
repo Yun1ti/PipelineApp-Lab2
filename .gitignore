@@ -6,3 +6,5 @@ build/
 *.ilk
 data.txt
 *.dat
+log.txt
+demo.txt
