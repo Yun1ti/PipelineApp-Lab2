@@ -37,10 +37,12 @@ private:
     void DeletePipes(const std::vector<int>& ids);
     void SaveToFile();
     void LoadFromFile();
+    std::optional<Connection> SelectStations();
+    void ConnectStations();
+    void DisconnectPipe();
+    void ShowConnections() const;
 
     template <typename T>
-    std::optional<int> SelectExistingId(const ObjectRegistry<T>& registry, const std::string& objectName);
-
-    template <typename T>
-    void DeleteObject(ObjectRegistry<T>& registry, const std::string& objectName);
+    std::optional<int> SelectExistingId(const ObjectRegistry<T>& registry, const std::string& objectName,
+                                        int excluded = 0);
 };

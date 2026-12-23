@@ -1,13 +1,19 @@
 #include "Pipe.h"
 
+#include <algorithm>
+#include <array>
 #include <climits>
 #include <iomanip>
 #include <limits>
 
 const double MIN_LENGTH_KM = 0.001;
 const double MAX_LENGTH_KM = 10000.0;
-const int MIN_DIAMETER_MM = 1;
-const int MAX_DIAMETER_MM = 5000;
+constexpr std::array<int, 4> diameters = {500, 700, 1000, 1400};
+
+static bool IsValidDiameter(int diameter)
+{
+    return std::find(diameters.begin(), diameters.end(), diameter) != diameters.end();
+}
 
 Pipe::Pipe(int pipeId) : id(pipeId)
 {
@@ -33,11 +39,28 @@ void Pipe::SetUnderRepair(bool isUnderRepair)
     underRepair = isUnderRepair;
 }
 
-void Pipe::ReadFromConsole(InputReader& reader)
+int Pipe::GetDiameter() const
+{
+    return diameterMm;
+}
+
+int Pipe::ReadDiameter(InputReader& reader)
+{
+    while (true)
+    {
+        int diameter = reader.ReadNumber("Diameter, mm (500, 700, 1000, 1400): ",
+                                         diameters.front(), diameters.back());
+        if (IsValidDiameter(diameter))
+            return diameter;
+        std::cout << "Invalid diameter.\n";
+    }
+}
+
+void Pipe::ReadFromConsole(InputReader& reader, int diameter)
 {
     kilometerMark = reader.ReadNonEmptyLine("Kilometer mark (name): ");
     lengthKm = reader.ReadNumber("Length, km: ", MIN_LENGTH_KM, MAX_LENGTH_KM);
-    diameterMm = reader.ReadNumber("Diameter, mm: ", MIN_DIAMETER_MM, MAX_DIAMETER_MM);
+    diameterMm = diameter == 0 ? ReadDiameter(reader) : diameter;
     underRepair = reader.ReadYesNo("Is the pipe under repair?");
 }
 
@@ -58,7 +81,8 @@ bool Pipe::LoadFrom(std::istream& stream, Pipe& pipe)
     if (!ReadNumberFromStream(stream, loadedPipe.id, 1, INT_MAX)
         || !ReadNonEmptyLineFromStream(stream, loadedPipe.kilometerMark)
         || !ReadNumberFromStream(stream, loadedPipe.lengthKm, MIN_LENGTH_KM, MAX_LENGTH_KM)
-        || !ReadNumberFromStream(stream, loadedPipe.diameterMm, MIN_DIAMETER_MM, MAX_DIAMETER_MM)
+        || !ReadNumberFromStream(stream, loadedPipe.diameterMm, diameters.front(), diameters.back())
+        || !IsValidDiameter(loadedPipe.diameterMm)
         || !ReadNumberFromStream(stream, repairFlag, 0, 1))
         return false;
     loadedPipe.underRepair = repairFlag == 1;

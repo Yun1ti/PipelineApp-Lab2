@@ -20,7 +20,9 @@ namespace
         SEARCH_STATIONS,
         SAVE,
         LOAD,
-        LAST_ACTION = LOAD
+        CONNECT,
+        DISCONNECT,
+        LAST_ACTION = DISCONNECT
     };
 
     enum BatchAction
@@ -99,6 +101,8 @@ void ConsoleMenu::PrintMainMenu() const
               << "9. Search compressor stations\n"
               << "10. Save to file\n"
               << "11. Load from file\n"
+              << "12. Connect stations\n"
+              << "13. Disconnect pipe\n"
               << "0. Exit\n";
 }
 
@@ -139,6 +143,12 @@ bool ConsoleMenu::ExecuteAction(int action)
     case LOAD:
         LoadFromFile();
         break;
+    case CONNECT:
+        ConnectStations();
+        break;
+    case DISCONNECT:
+        DisconnectPipe();
+        break;
     case EXIT:
         return false;
     }
@@ -165,6 +175,7 @@ void ConsoleMenu::ShowAllObjects() const
     PrintAll(network.Pipes(), "No pipes.");
     std::cout << "--- Compressor stations ---\n";
     PrintAll(network.Stations(), "No compressor stations.");
+    ShowConnections();
 }
 
 void ConsoleMenu::EditPipe()
@@ -204,12 +215,20 @@ void ConsoleMenu::EditStation()
 
 void ConsoleMenu::DeletePipe()
 {
-    DeleteObject(network.Pipes(), "pipe");
+    if (auto id = SelectExistingId(network.Pipes(), "pipe"))
+    {
+        network.RemovePipe(*id);
+        std::cout << "Deleted pipe #" << *id << ".\n";
+    }
 }
 
 void ConsoleMenu::DeleteStation()
 {
-    DeleteObject(network.Stations(), "compressor station");
+    if (auto id = SelectExistingId(network.Stations(), "compressor station"))
+    {
+        network.RemoveStation(*id);
+        std::cout << "Deleted compressor station #" << *id << ".\n";
+    }
 }
 
 std::vector<int> ConsoleMenu::FindPipes()
@@ -317,7 +336,7 @@ void ConsoleMenu::DeletePipes(const std::vector<int>& ids)
     if (!reader.ReadYesNo("Delete " + std::to_string(ids.size()) + " pipe(s)?"))
         return;
     for (int id : ids)
-        network.Pipes().Remove(id);
+        network.RemovePipe(id);
     std::cout << "Deleted pipes: " << ids.size() << "\n";
 }
 
@@ -365,29 +384,84 @@ void ConsoleMenu::LoadFromFile()
 }
 
 template <typename T>
-std::optional<int> ConsoleMenu::SelectExistingId(const ObjectRegistry<T>& registry, const std::string& objectName)
+std::optional<int> ConsoleMenu::SelectExistingId(const ObjectRegistry<T>& registry, const std::string& objectName,
+                                                  int excluded)
 {
     if (registry.IsEmpty())
     {
         std::cout << "Error: there is no " << objectName << " yet.\n";
         return std::nullopt;
     }
-    PrintAll(registry, "");
+    if (!excluded)
+        PrintAll(registry, "");
     while (true)
     {
         int id = reader.ReadNumber("Enter " + objectName + " ID (0 - cancel): ", 0, INT_MAX);
         if (id == 0)
             return std::nullopt;
+        if (id == excluded)
+        {
+            std::cout << "Select a different station.\n";
+            continue;
+        }
         if (registry.Contains(id))
             return id;
         std::cout << "Error: " << objectName << " with ID " << id << " not found.\n";
     }
 }
 
-template <typename T>
-void ConsoleMenu::DeleteObject(ObjectRegistry<T>& registry, const std::string& objectName)
+std::optional<Connection> ConsoleMenu::SelectStations()
 {
-    std::optional<int> id = SelectExistingId(registry, objectName);
-    if (id && registry.Remove(*id))
-        std::cout << "Deleted " << objectName << " #" << *id << ".\n";
+    const auto& stations = network.Stations();
+    if (stations.GetAll().size() < 2)
+    {
+        std::cout << "At least two stations are required.\n";
+        return std::nullopt;
+    }
+    auto from = SelectExistingId(stations, "start station");
+    if (!from)
+        return std::nullopt;
+    auto to = SelectExistingId(stations, "end station", *from);
+    if (!to)
+        return std::nullopt;
+    return Connection{*from, *to};
+}
+
+void ConsoleMenu::ConnectStations()
+{
+    auto ends = SelectStations();
+    if (!ends)
+        return;
+
+    int diameter = Pipe::ReadDiameter(reader);
+    int id = network.FindFreePipe(diameter);
+    if (!id)
+    {
+        std::cout << "No free pipe of this diameter. Enter a new pipe.\n";
+        Pipe& pipe = network.Pipes().Create();
+        pipe.ReadFromConsole(reader, diameter);
+        id = pipe.GetId();
+    }
+    if (network.Connect(id, *ends))
+        std::cout << "Pipe #" << id << ": " << ends->from << " -> " << ends->to << "\n";
+}
+
+void ConsoleMenu::ShowConnections() const
+{
+    std::cout << "--- Connections ---\n";
+    for (const auto& [id, ends] : network.GetConnections())
+        std::cout << "Pipe #" << id << ": " << ends.from << " -> " << ends.to << "\n";
+}
+
+void ConsoleMenu::DisconnectPipe()
+{
+    if (network.GetConnections().empty())
+    {
+        std::cout << "No connections.\n";
+        return;
+    }
+    ShowConnections();
+    int id = reader.ReadNumber("Pipe ID (0 - cancel): ", 0, INT_MAX);
+    if (id)
+        std::cout << (network.Disconnect(id) ? "Pipe disconnected.\n" : "Pipe is not connected.\n");
 }

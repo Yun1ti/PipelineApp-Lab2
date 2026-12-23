@@ -4,7 +4,14 @@
 #include "ObjectRegistry.h"
 #include "Pipe.h"
 
+#include <map>
 #include <string>
+
+struct Connection
+{
+    int from;
+    int to;
+};
 
 enum class LoadResult
 {
@@ -21,10 +28,19 @@ public:
     ObjectRegistry<CompressorStation>& Stations();
     const ObjectRegistry<CompressorStation>& Stations() const;
     bool IsEmpty() const;
+
+    const std::map<int, Connection>& GetConnections() const;
+    int FindFreePipe(int diameter) const;
+    bool Connect(int pipeId, Connection ends);
+    bool Disconnect(int pipeId);
+    void RemovePipe(int id);
+    void RemoveStation(int id);
+
     bool SaveToFile(const std::string& fileName) const;
     LoadResult LoadFromFile(const std::string& fileName);
 
 private:
     ObjectRegistry<Pipe> pipes;
     ObjectRegistry<CompressorStation> stations;
+    std::map<int, Connection> connections;
 };

@@ -12,10 +12,12 @@ public:
 
     int GetId() const;
     const std::string& GetKilometerMark() const;
+    int GetDiameter() const;
     bool IsUnderRepair() const;
     void SetUnderRepair(bool underRepair);
 
-    void ReadFromConsole(InputReader& reader);
+    static int ReadDiameter(InputReader& reader);
+    void ReadFromConsole(InputReader& reader, int diameter = 0);
     void SaveTo(std::ostream& stream) const;
     static bool LoadFrom(std::istream& stream, Pipe& pipe);
 
