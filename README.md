@@ -3,7 +3,7 @@
 ЛР 3. Газотранспортная сеть. C++17, Visual Studio, PowerShell.
 
 ```powershell
-.\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 .\Babichev-PipelineApp.exe
 ```
 
